@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from "typeorm";
+import type { UserRole } from "../models/User";
 
 @Entity({ name: "users" })
 export class UserEntity {
@@ -13,6 +14,9 @@ export class UserEntity {
 
   @Column({ name: "password_hash", type: "varchar" })
   passwordHash!: string;
+
+  @Column({ type: "varchar", default: "usuario" })
+  role!: UserRole;
 
   @CreateDateColumn({ name: "created_at", type: "timestamp" })
   createdAt!: Date;

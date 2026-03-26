@@ -11,12 +11,13 @@ export class UserRepository {
     private readonly userOrmRepository: Repository<UserEntity>
   ) {}
 
-  async create(name: string, email: string, passwordHash: string): Promise<UserEntity> {
+  async create(name: string, email: string, passwordHash: string, role: UserEntity["role"]): Promise<UserEntity> {
     const user = this.userOrmRepository.create({
       id: randomUUID(),
       name,
       email,
       passwordHash,
+      role,
     });
     return this.userOrmRepository.save(user);
   }

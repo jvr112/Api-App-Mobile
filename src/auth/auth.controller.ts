@@ -13,11 +13,13 @@ import { Request } from "express";
 import { AuthService } from "./auth.service";
 import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 import { JwtPayload } from "./types/jwt-payload.type";
+import type { UserRole } from "../models/User";
 
 type RegisterBody = {
   name?: string;
   email?: string;
   password?: string;
+  role?: UserRole;
 };
 
 type LoginBody = {
@@ -31,17 +33,21 @@ export class AuthController {
 
   @Post("register")
   async register(@Body() body: RegisterBody) {
-    const { name, email, password } = body ?? {};
+    const { name, email, password, role } = body ?? {};
 
     if (!name || !email || !password) {
-      throw new BadRequestException("Nome, email e/ou senha são obrigatórios");
+      throw new BadRequestException("Nome, email e/ou senha sÇœo obrigatÇürios");
+    }
+
+    if (role && role !== "administrador" && role !== "usuario") {
+      throw new BadRequestException("role invalida");
     }
 
     try {
-      console.log("Registrando usuário:", { name, email, password });
-      return await this.authService.register(name, email, password);
+      console.log("Registrando usuÇ­rio:", { name, email, password });
+      return await this.authService.register(name, email, password, role);
     } catch (error) {
-      console.error("Erro ao registrar usuário:", error);
+      console.error("Erro ao registrar usuÇ­rio:", error);
       throw new BadRequestException((error as Error).message);
     }
   }
@@ -52,7 +58,7 @@ export class AuthController {
     const { email, password } = body ?? {};
 
     if (!email || !password) {
-      throw new BadRequestException("email e password são obrigatórios");
+      throw new BadRequestException("email e password sÇœo obrigatÇürios");
     }
 
     return this.authService.login(email, password);
@@ -62,7 +68,7 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   async me(@Req() req: Request & { user?: JwtPayload }) {
     if (!req.user?.sub) {
-      throw new UnauthorizedException("Token inválido");
+      throw new UnauthorizedException("Token invÇ­lido");
     }
 
     return this.authService.me(req.user.sub);

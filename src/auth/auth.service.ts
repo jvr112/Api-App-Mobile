@@ -2,25 +2,27 @@ import { Injectable, NotFoundException, UnauthorizedException } from "@nestjs/co
 import bcrypt from "bcryptjs";
 import { sign } from "jsonwebtoken";
 import { UserRepository } from "../repositories/UserRepository";
+import type { UserRole } from "../models/User";
 import { env } from "../config/env";
 
 @Injectable()
 export class AuthService {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async register(name: string, email: string, password: string) {
+  async register(name: string, email: string, password: string, role: UserRole = "usuario") {
     const existing = await this.userRepository.findByEmail(email);
     if (existing) {
       throw new Error("E-mail já cadastrado");
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = await this.userRepository.create(name, email, passwordHash);
+    const user = await this.userRepository.create(name, email, passwordHash, role);
 
     return {
       id: user.id,
       name: user.name,
       email: user.email,
+      role: user.role,
       createdAt: user.createdAt,
     };
   }
@@ -36,7 +38,7 @@ export class AuthService {
       throw new UnauthorizedException("Credenciais inválidas");
     }
 
-    const token = sign({ sub: user.id, email: user.email, name: user.name }, env.jwtSecret, {
+    const token = sign({ sub: user.id, email: user.email, name: user.name, role: user.role }, env.jwtSecret, {
       expiresIn: env.jwtExpiresIn,
     });
 
@@ -57,6 +59,7 @@ export class AuthService {
       id: user.id,
       name: user.name,
       email: user.email,
+      role: user.role,
       createdAt: user.createdAt,
     };
   }
